@@ -1,0 +1,256 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pawanshi: The Great New Year Escape</title>
+<meta name="claude:search" content="A romantic three-lane driving adventure with a little red car, six worlds, missions, power-ups, boss fights and a New Year 2027 letter.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1d0a2e;font:16px/1.55 'Trebuchet MS',sans-serif;color:#fff0d0}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.card{pointer-events:auto;max-width:500px;max-height:82vh;overflow:auto;margin:14px;padding:20px;text-align:center;background:#4b0d29f2;border:3px double #e8c675;border-radius:18px}
+h2{color:#ffdc8a;font-family:Georgia,serif;margin:0 0 10px}
+button{font:bold 15px 'Trebuchet MS',sans-serif;color:#fff;background:#b9163f;border:2px solid #e8c675;border-radius:24px;padding:9px 16px;cursor:pointer}
+#hud{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:8px;right:8px;background:#4b0d29cc;border:1px solid #e8c675;border-radius:10px;padding:5px 10px;font-size:14px;pointer-events:none}
+.row{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:6px}
+.photo{position:relative;margin:8px 0 22px;padding:12px 12px 14px;background:#fff6ec;color:#6d1030;border:8px solid #8e1238;outline:3px solid #e6a99a;border-radius:6px;box-shadow:0 0 34px #ff6f9199,0 0 0 13px #c01f45}
+.photo img{display:block;width:100%;height:auto}
+.ph{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;padding:14px;border:3px dashed #c01f45;font-weight:bold}
+.photo figcaption{font:italic 17px Georgia,serif;margin-top:12px}
+.photo i{position:absolute;font-style:normal;font-size:24px;text-shadow:0 0 12px #ffd76a;animation:glow 1.8s infinite alternate}
+@keyframes glow{to{opacity:.35}}@media(prefers-reduced-motion:reduce){.photo i{animation:none}}
+.wrap{padding:16px 14px 0}
+</style></head><body><canvas id="c"></canvas><div id="hud"></div><div id="ui"></div>
+<div class="row" style="left:10px"><button id="mus">Music off</button><button id="snd">Sounds on</button></div>
+<div class="row" style="right:10px"><button id="pow">No power</button></div>
+<audio id="song" src="./song.mp3" loop preload="auto"></audio>
+<script>
+const CONFIG={
+photo: "photo.jpeg"
+};
+const PIC=new Image();PIC.alt='Our New Year photo';
+const picReady=new Promise(r=>{PIC.onload=()=>r(true);PIC.onerror=()=>{console.error('Photo failed to load:',PIC.src);r(false)}});
+PIC.src=CONFIG.photo;
+const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),ui=$('ui'),song=$('song');
+const H=700,HZ=230,PY=580;let W,S,LW;
+function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;S=cv.height/H;W=cv.width/S;LW=Math.min(160,W/3.2)}
+addEventListener('resize',size);size();
+// name, sky, ground, memory, after-card, obstacle, boss, token
+const WD=[
+['The City of Beginnings','#3a2470','#ff9a6b','Every beautiful journey begins somewhere. And I am so happy ours began.',"Hey Makdu! You're doing amazing already. ❤️",'car','Traffic Cone Monster','cone'],
+['The Memory Forest','#1c0c45','#8b4fb0','Some of my favourite memories are the little moments we never planned.','Thank you for becoming such a beautiful part of my life.','log','Rolling Log Monster','log'],
+['Pacific Mall Adventure','#123a66','#e86aa0','Pacific Mall, shopping, Mexican food, chocolate ice cream, clothes, the watch and that unforgettable cab ride. Date 4.0 will always be special.','Some dates become memories we never want to forget.','cart','Giant Shopping Trolley','cart'],
+['Coffee and Cake Highway','#150d35','#9a4a3a','Coffee, cake, conversations and you. Sometimes the simplest moments become my favourites.','I hope we have countless more coffee and cake moments.','cake','Flying Cake Monster','cake'],
+['The Storm of Misunderstandings','#0c0618','#4a2458',"We won't always have perfect days. But I hope we keep learning, communicating and understanding each other.",'Even when things get difficult, I hope we keep choosing understanding.','log','Storm Cloud','bolt'],
+['The New Year Express','#070b33','#7a1a40','One more year, so many memories and so many more adventures waiting for us.',"Now let's welcome another year together!",'car','The Midnight Clock','num']];
+const MS=[{coin:20},{heart:10},{bag:3,watch:1},{cup:5,row:3},{heart:3},{coin:25}];
+const POW=['Shield','Magnet','Rocket','Freeze','2nd chance'],LET=`My little Makdu,
+
+Happy New Year, Priyanshi!
+
+Before this new year begins, I just want to thank you for being such an important part of my life.
+
+Thank you for the laughter, the conversations, the dates, the surprises, the care and all the little things that you do.
+
+Thank you for listening to my endless stories, tolerating my nonsense, supporting me and making even ordinary days feel special.
+
+I don't know exactly what this year will bring us. There will probably be busy days, difficult moments, silly arguments, achievements, surprises and countless new memories.
+
+But I hope we experience as much of it together as we can.
+
+I want to see you happy, achieve your dreams, grow with you, motivate you and become someone who makes you feel loved and appreciated.
+
+I don't expect every day to be perfect. I just hope we keep communicating, understanding each other and making efforts for one another.
+
+And I have one little wish for this year:
+
+More dates, more coffee, more cake, more random conversations, more laughter, more adventures and more memories with my favourite girl.
+
+I hope this year brings you happiness, good health, success, peace and everything your heart wishes for.
+
+Thank you for being my Priyanshi.
+
+Happy New Year, my little Makdu.
+
+I love you so much.
+
+Forever your Hawa. ❤️`;
+let mode='menu',st=0,score=0,coins=0,hearts=0,T=0,dist,got,hp,inv,lane,cx,jy,slide,items,parts,next,boss,atk,powers,act,left,save2,shake,bossCheck=false,msg='',msgT=0,done,fin=0,sfx=true,AC;
+const R=n=>Math.random()*n|0;
+function beep(f,d=.1,ty='sine',to=f){if(!sfx||!window.AudioContext)return;AC=AC||new AudioContext;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start();o.stop(n+d)}
+function card(h,b,f){ui.innerHTML=`<div class="card">${h}<p><button id="go">${b}</button></p></div>`;$('go').onclick=()=>{ui.innerHTML='';f()}}
+function say(m){msg=m;msgT=2.5}
+function load(){const k=bossCheck;items=[];parts=[];got={};dist=k?500:0;hp=3;inv=0;lane=0;cx=0;jy=0;slide=0;next=1;boss=null;powers=[];act=null;left=0;save2=false;shake=0;done=k}
+function intro(){mode='card';load();const w=WD[st],goal=Object.entries(MS[st]).map(([k,n])=>`${n} ${k=='row'?'dodges in a row':k}`).join(' and ');
+card(`<h2>World ${st+1}: ${w[0]}</h2><p><i>${w[3]}</i></p><p>Mission: ${goal}, and drive 500 m. Then beat the ${w[6]}.</p>`,bossCheck?'Retry boss':'Drive',()=>mode='play')}
+function menu(){engine(false);mode='menu';st=0;score=coins=hearts=0;bossCheck=false;load();card('<h2>Pawanshi: The Great New Year Escape</h2><p>One little car. Six crazy adventures. A whole year of memories.</p><p>Priyanshi, you are the driver. Reach the New Year celebration before midnight!</p><p>Swipe or arrows: left, right, up to jump, down to slide. Space or the button uses a power-up. Jump logs and barriers, slide under striped gates, dodge the rest.</p>','Start adventure',()=>{playSong();intro()})}
+function move(k){if(mode!='play')return;if(k=='L')lane=Math.max(-1,lane-1);if(k=='R')lane=Math.min(1,lane+1);if(k=='U'&&jy<=0){jy=.01;slide=0;beep(300,.2,'sine',600)}if(k=='D'){slide=.7;jy=0}if(k=='P'&&powers.length&&!act){const p=powers.shift();beep(400,.4,'triangle',1200);say(POW[p]+'!');if(p==4)save2=true;else{act=p;left=p==0?12:6}}}
+addEventListener('keydown',e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',Space:'P'}[e.code];if(k&&mode=='play'){e.preventDefault();if(!e.repeat)move(k)}});
+let sw;cv.onpointerdown=e=>sw=[e.clientX,e.clientY];
+cv.onpointermove=e=>{if(!sw)return;const a=e.clientX-sw[0],b=e.clientY-sw[1];if(Math.max(Math.abs(a),Math.abs(b))>30){move(Math.abs(a)>Math.abs(b)?(a<0?'L':'R'):(b<0?'U':'D'));sw=null}};
+$('pow').onclick=()=>move('P');function label(t){$('mus').textContent=t||(song.error?'Song not found':song.paused?'Music off':'Music on')}
+function playSong(){if(song.error)song.load();const p=song.play();if(p)p.then(()=>label()).catch(e=>{console.warn('Music:',e.name,song.currentSrc);label(song.error?'Song not found':'Tap for music')})}
+song.onplaying=song.onpause=()=>label();song.onerror=()=>label();
+$('mus').onclick=()=>song.paused?playSong():song.pause();
+$('snd').onclick=()=>{sfx=!sfx;$('snd').textContent=sfx?'Sounds on':'Sounds off'};
+function add(k,l,z=1){items.push({k,l,z})}
+function burst(a,b,c,n=16){for(let i=0;i<n;i++)parts.push({x:a,y:b,vx:R(300)-150,vy:R(300)-200,l:1,c})}
+function hurt(){if(inv>0||act==2)return;got.row=0;inv=1.6;beep(160,.3,'sawtooth',50);if(act==0){act=null;say('Shield saved you!');return}shake=.4;
+if(--hp<=0){if(save2){save2=false;hp=1;say('Second chance!')}else{mode='card';bossCheck=!!boss;card(`<h2>Oops, little car!</h2><p>${boss?'The boss is giggling. Show it who drives!':'Even great drivers bump into things.'}</p>`,'Try again',intro)}}}
+function take(o){const k=o.k;burst(W/2+cx,PY-30,'#ffd76a');beep(k=='coin'?900:660,.12,'sine',1400);
+if(k=='coin'){coins++;score+=10}else if(k=='heart'){hearts++;score+=50;if(hearts%5==0)say(['You make my days brighter','My favourite driver','I love your smile'][hearts/5%3|0])}
+else if(k=='pow'){if(powers.length<3)powers.push(o.p)}
+else if(k=='gift'){score+=100;say(['Gift: +100 and one flying kiss','Gift: you owe Hawa a coffee date','Gift: the car says you are cute'][R(3)])}
+else if(k=='token'){boss.hp--;score+=50;say('Direct hit!');beep(200,.4,'square',800);if(!boss.hp)win();return}
+got[k]=(got[k]||0)+1}
+function win(){score+=700;bossCheck=false;mode='card';burst(W/2,300,'#ff6fa5',60);beep(520,.8,'triangle',1560);
+card(`<h2>Boss defeated!</h2><p>Love crystal ${st+1} of 6 is yours. 💎 +700</p><p>${WD[st][4]}</p>`,st<5?'Next world':'Continue',()=>{if(st<5){st++;intro()}else transform()})}
+function update(dt){const rocket=act==2,sl=act==3?.55:1,v=(.42+st*.045)*sl*(rocket?1.9:1);
+inv-=dt;slide-=dt;shake-=dt;msgT-=dt;if(act!=null&&(left-=dt)<=0){act=null;inv=1}
+if(jy>0){jy+=dt;if(jy>.75)jy=0}cx+=(lane*LW-cx)*Math.min(1,dt*14);
+if(!boss){dist+=dt*22*(rocket?2.5:1);if(rocket)score+=dt*40|0}
+const need=MS[st],ok=Object.keys(need).every(k=>(got[k]||0)>=need[k]);
+if(ok&&!done){done=true;score+=300;say('Mission complete! +300');beep(700,.6,'triangle',1400);burst(W/2,200,'#ffd76a',50)}
+if(!boss&&done&&dist>=500){boss={hp:3,n:0};atk=2;items=[];say(WD[st][6]+' appears! Grab 3 gold stars.')}
+if((next-=dt*sl)<0){
+if(boss){next=Math.max(.75,1.25-st*.08);const l=R(3)-1;if(++boss.n%4==0)add('token',l);else{add(WD[st][7],l);if(st>2&&boss.n%2)add(WD[st][7],(l+2)%3-1)}if(boss.n%9==0){add('pow',R(3)-1,1.2);items[items.length-1].p=R(5)}}
+else{next=1-st*.07;const l=R(3)-1,o=(l+2)%3-1;add([WD[st][5],'bar','gate'][R(3)],l);if(Math.random()<st*.1)add(WD[st][5],o);
+const free=(o+2)%3-1,r=Math.random();const mk=Object.keys(need).filter(k=>k!='row'&&(got[k]||0)<need[k]);
+const k=r<.45&&mk.length?mk[R(mk.length)]:r<.65?'coin':r<.78?'heart':r<.9?'pow':'gift';add(k,free);items[items.length-1].p=R(5);
+if(k=='coin')for(let i=1;i<4;i++)add('coin',free,1+i*.06)}}
+for(const o of items){o.z-=v*dt;const good=['coin','heart','gift','pow','bag','watch','cup','token'].includes(o.k);
+if(good&&act==1&&o.k!='token'&&o.z<.5)o.l=lane;
+if(o.z<.06&&o.z>-.06&&!o.hit&&o.l==lane){if(good){o.hit=1;take(o)}else{const air=jy>.08&&jy<.68,duck=slide>0;if(!((['bar','log','cart','cone'].includes(o.k)&&air)||(o.k=='gate'&&duck))){o.hit=1;hurt()}}}
+if(!good&&o.z<-.06&&!o.pass){o.pass=1;if(!o.hit)got.row=(got.row||0)+1}
+if(mode!='play')break}
+items=items.filter(o=>o.z>-.15&&!(o.hit&&o.z<.06))}
+const el=(a,b,w,h,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()};
+const box=(a,b,w,h,c)=>{x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(a,b,w,h,8):x.rect(a,b,w,h);x.fill()};
+function txt(t,a,b,s,c='#fff'){x.fillStyle=c;x.font=`bold ${s}px Georgia`;x.textAlign='center';x.textBaseline='middle';x.fillText(t,a,b)}
+function heart(a,b,s,c){x.fillStyle=c;x.beginPath();x.moveTo(a,b+s);x.bezierCurveTo(a-s*2,b-s*.3,a-s*.6,b-s*1.5,a,b-s*.4);x.bezierCurveTo(a+s*.6,b-s*1.5,a+s*2,b-s*.3,a,b+s);x.fill()}
+function star(a,b,r,c){x.fillStyle=c;x.beginPath();for(let i=0;i<10;i++){const g=i*.628,q=i%2?r*.45:r;x.lineTo(a+Math.sin(g)*q,b-Math.cos(g)*q)}x.fill()}
+function thing(k,a,b,s){x.save();x.translate(a,b);x.scale(s,s);
+if(k=='coin'){el(0,-30,18*Math.abs(Math.cos(T*4))+4,22,'#ffc933');txt('27',0,-30,13,'#8a5200')}
+else if(k=='heart')heart(0,-30,22,'#ff2e63');else if(k=='token')star(0,-35,32,'#ffd23f');
+else if(k=='gift'||k=='bag'){box(-24,-44,48,44,k=='bag'?'#ff7bb0':'#7b4dff');box(-4,-44,8,44,'#ffd76a');heart(0,-52,9,'#ffd76a')}
+else if(k=='watch'){box(-8,-62,16,60,'#666');el(0,-32,20,20,'#d9d9d9');el(0,-32,16,16,'#0a0a0a');box(-1,-45,2,14,'#fff');box(0,-33,10,2,'#fff')}
+else if(k=='cup'){box(-18,-40,36,40,'#fff4e0');el(0,-40,18,5,'#6b3a1f');x.strokeStyle='#fff4e0';x.lineWidth=6;x.beginPath();x.arc(20,-22,10,-1.5,1.5);x.stroke()}
+else if(k=='pow'){el(0,-32,26,26,'#35d0c0');txt('P',0,-31,26)}
+else if(k=='car'){box(-50,-55,100,45,'#3d7bd9');box(-32,-82,64,34,'#8fc0ff');el(-32,-10,13,13,'#111');el(32,-10,13,13,'#111');el(-30,-36,8,8,'#fff3a0');el(30,-36,8,8,'#fff3a0')}
+else if(k=='bar'){box(-55,-35,110,18,'#ffcf3f');box(-45,-20,10,20,'#ddd');box(35,-20,10,20,'#ddd')}
+else if(k=='gate'){box(-58,-115,10,115,'#ddd');box(48,-115,10,115,'#ddd');for(let i=0;i<6;i++)box(-58+i*19.5,-115,20,55,i%2?'#fff':'#e0263f')}
+else if(k=='log'){box(-58,-38,116,36,'#8a5330');el(52,-20,12,18,'#d9a56b')}
+else if(k=='cart'){box(-42,-48,84,34,'#c9d3e0');for(let i=-30;i<40;i+=20)box(i,-46,4,30,'#667');el(-28,-6,8,8,'#111');el(28,-6,8,8,'#111')}
+else if(k=='cone'){x.fillStyle='#ff7a1a';x.beginPath();x.moveTo(-32,0);x.lineTo(0,-70);x.lineTo(32,0);x.fill();box(-18,-32,36,10,'#fff')}
+else if(k=='cake'){box(-35,-55,70,55,'#f7b6c8');box(-35,-32,70,10,'#7a3b2e');el(0,-62,8,8,'#e0263f')}
+else if(k=='bolt'){x.fillStyle='#fff36b';x.beginPath();[[5,-100],[-25,-45],[-3,-48],[-12,0],[28,-62],[5,-58],[22,-100]].forEach(p=>x.lineTo(...p));x.fill()}
+else{el(0,-40,34,34,'#e8c675');txt(1+R(1)+((T|0)%5),0,-39,36,'#4b0d29')}
+x.restore()}
+function car(a,b,s,face){x.save();x.translate(a,b);x.scale(s,s);el(0,4,66,12,'#0006');
+el(-45,-10,14,20,'#111');el(45,-10,14,20,'#111');el(-45,-10,6,9,'#e8c675');el(45,-10,6,9,'#e8c675');
+box(-55,-55,110,45,'#d5173d');box(-38,-90,76,42,'#e8264e');box(-30,-83,60,27,'#bfe8ff');
+if(face){for(const d of[-32,32]){el(d,-37,14,14,'#fff6c4');el(d,-35,6,7,'#321')}x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.arc(0,-34,14,.4,2.74);x.stroke();heart(0,-52,7,'#ffd76a')}
+else{el(-38,-34,9,7,'#ffb13d');el(38,-34,9,7,'#ffb13d');heart(0,-34,9,'#ffd76a');heart(-9,-90,8,'#ff9ebb');heart(9,-90,8,'#ff9ebb')}
+x.restore()}
+function scene(){const w=WD[st],g=x.createLinearGradient(0,0,0,HZ+60);g.addColorStop(0,w[1]);g.addColorStop(1,w[2]);x.fillStyle=g;x.fillRect(0,0,W,H);
+for(let i=0;i<30;i++)el((i*173)%W,(i*67)%200,1.5,1.5,'#fff9');
+x.fillStyle=['#2b3550','#173d38','#4a2352','#3a1f22','#1b1026','#24102f'][st];x.fillRect(0,HZ,W,H);
+x.fillStyle='#322c3f';x.beginPath();x.moveTo(W/2-LW*.35,HZ);x.lineTo(W/2+LW*.35,HZ);x.lineTo(W/2+LW*2.1,H);x.lineTo(W/2-LW*2.1,H);x.fill();
+for(let i=14;i>=0;i--){const z=((i/14-T*.4)%1+1)%1,p=1/(1+z*4),y=HZ+(PY-HZ)*p;
+for(const l of[-.5,.5])box(W/2+l*LW*p-3*p,y,6*p,30*p,'#fff8');
+if(i%2)for(const d of[-1,1]){const a=W/2+d*LW*2.3*p;x.save();x.translate(a,y);x.scale(p,p);
+if(st==1){box(-8,-90,16,90,'#5a3a55');el(0,-120,55,60,'#7ee0c4aa')}else if(st==4){el(0,-200,70,30,'#4d3a66')}else if(st==5){box(-30,-170,60,170,'#5b2350');heart(0,-190,20,'#ffd76a')}
+else{const h=120+(i*47)%90;box(-50,-h,100,h,['#6a4c9c','','#c9579a','#8a4b3c'][st]);for(let q=20;q<h;q+=35){box(-32,-q,20,16,'#ffe08a');box(12,-q,20,16,'#ffe08a')}}x.restore()}}
+if(st==4){x.strokeStyle='#adf6';x.lineWidth=1;for(let i=0;i<50;i++){const a=(i*97)%W,b=(i*53+T*700)%H;x.beginPath();x.moveTo(a,b);x.lineTo(a-6,b+18);x.stroke()}}}
+function drawBoss(){const a=W/2+Math.sin(T*2)*40,b=190+Math.sin(T*3)*8;
+if(st==5){el(a,b,75,75,'#e8c675');el(a,b,62,62,'#fff4d6')}else if(st==4){for(const d of[-55,0,55])el(a+d,b-(d?0:25),52,45,'#54416e')}else thing(WD[st][7],a,b+75,1.9);
+for(const d of[-18,18]){el(a+d,b-8,10,12,'#fff');el(a+d,b-6,5,6,'#111')}x.strokeStyle='#111';x.lineWidth=4;x.beginPath();x.arc(a,b+28,14,3.6,5.8);x.stroke();
+for(let i=0;i<3;i++)heart(W/2-30+i*30,100,10,i<boss.hp?'#ff2e63':'#555')}
+function finale(dt){fin+=dt;st=5;scene();if(fin<4){car(W/2,PY-fin*40,1.4-fin*.15);box(W/2-110,200,30,200,'#e8c675');box(W/2+80,200,30,200,'#e8c675')}
+else{car(W/2,520,1.5,1);if(fin<9){el(W/2,230,80,80,'#e8c675');txt(9-(fin|0),W/2,230,90,'#4b0d29')}else{txt('HAPPY NEW YEAR 2027,',W/2,200,Math.min(34,W/13),'#ffd76a');txt('PRIYANSHI! ❤️',W/2,245,Math.min(38,W/11),'#ffd76a');
+if(fin>13){box(W/2+90,490,50,45,'#7b4dff');heart(W/2+Math.max(0,15-fin)*55,360,50+Math.sin(T*4)*5,'#ff2e63')}}}
+if(fin>4&&Math.random()<dt*5)burst(R(W),100+R(250),['#ffd76a','#ff5c8a','#8fc0ff'][R(3)],35);
+if(fin>17){mode='end';picReady.then(ok=>{card(`<div class="wrap"><figure class="photo"><i style="left:-24px;top:-24px">❤️</i><i style="right:-24px;top:-24px">🎆</i><i style="left:-24px;bottom:-22px">✨</i><i style="right:-24px;bottom:-22px">💗</i><span id="pic"></span><figcaption>My favourite person, my favourite beginning to another year. ❤️</figcaption></figure></div><h2>A little New Year note for my Makdu ❤️</h2>${LET.split('\n\n').map(p=>`<p style="text-align:left">${p}</p>`).join('')}<p>MY FAVOURITE PART OF LAST YEAR WAS YOU.</p><p>MY FAVOURITE HOPE FOR THIS YEAR IS MORE OF US.</p><h2>100% PAWANSHI ❤️</h2><p>Score: ${score}</p>`,'Replay from World 1',menu);if(ok)$('pic').replaceWith(PIC);else $('pic').outerHTML=`<div class="ph">Our photo goes here ❤️<br>Could not load ${PIC.src}</div>`})}}
+function frame(dt){T+=dt;x.setTransform(S,0,0,S,0,0);
+if(shake>0){shake-=dt/2;x.translate(R(12)-6,R(12)-6)}
+if(mode=='play')update(dt);
+if(mode=='fin')finale(dt);else if(mode=='trans'||mode=='fly'||mode=='land')sky(dt);else{scene();if(boss&&mode!='menu')drawBoss();
+for(const o of [...items].sort((a,b)=>b.z-a.z)){const p=1/(1+Math.max(o.z,-.15)*4);thing(o.k,W/2+o.l*LW*p,HZ+(PY-HZ)*p,p*Math.min(1,LW/125))}
+const up=jy>0?Math.sin(jy/.75*Math.PI)*110:0,s=Math.min(1,LW/125);x.save();x.translate(W/2+cx,PY-up);x.rotate((lane*LW-cx)*.002);if(slide>0)x.scale(1.15,.6);
+if(act==2)for(const d of[-22,22])el(d,20,9,30+R(20),'#ffa033');
+if(inv<=0||Math.sin(T*25)>0)car(0,0,s);
+if(act==0)heart(0,-45,75,'#ff2e6355');x.restore();if(msgT>0&&mode=='play')txt(msg,W/2,135,Math.min(20,W/24),'#ffe9a8')}
+for(const q of parts){q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=200*dt;x.globalAlpha=Math.max(0,q.l);el(q.x,q.y,3,3,q.c)}x.globalAlpha=1;parts=parts.filter(q=>q.l>0);
+const hud=$('hud'),fly=mode=='fly',play=mode=='play';hud.hidden=!play&&!fly;$('pow').hidden=!play&&!fly;
+if(fly){const s=ft|0;hud.innerHTML=`${s/60|0}:${String(s%60).padStart(2,'0')} / 3:00 | ${ZONES[zn]?ZONES[zn][0]:''} | ⭐ ${got.fs||0} | ❤️ ${got.fh||0} | Score ${score}<div style="height:6px;width:${ft/1.8}%;background:#ffd76a;border-radius:4px"></div>`;$('pow').textContent='Boost'}
+if(play){hud.textContent=`World ${st+1}/6 | Score ${score} | Coins ${coins} | Hearts ${hearts} | Health ${'❤'.repeat(Math.max(0,hp))} | ${boss?'BOSS: '+WD[st][6]:Math.min(500,dist|0)+'/500 m, '+Object.entries(MS[st]).map(([k,n])=>`${k} ${Math.min(n,got[k]||0)}/${n}`).join(', ')}`;
+$('pow').textContent=act!=null?`${POW[act]} ${Math.ceil(left)}s`:powers.length?'Use '+POW[powers[0]]:save2?'2nd chance ready':'No power'}}
+let last=0;function loop(n){RD=Math.min(.5,(n-last)/1000||0);frame(Math.min(.05,(n-last)/1000||0));last=n;requestAnimationFrame(loop)}
+/* ---- PAWANSHI SKY JOURNEY ---- */
+let ft=0,RD=0,FX,FY,VX,VY,air,pw,tt,nx,cl,note='',noteT=0,keys={},hold=false,drag=null,hum=null,zn;
+const ZONES=[
+['Candy Clouds','#5b2a8c','#ff9ccc',['❤️','⭐','🍬'],'Makdu, look how beautiful the sky is! I wish we could explore every little corner of the world together.'],
+['Strawberry and Chocolate Sky','#c2477a','#ffd3b0',['🍓','🍫','🍪','🍦','🧁','🍬'],"A little strawberry, some chocolate, ice cream and you. Honestly, that's a pretty perfect world."],
+['City of Lights','#0d1650','#8a3b78',['🎁','💖','⭐'],'Thank you for making ordinary days feel like little celebrations.'],
+['Magical Memory Sky','#3c2466','#e58fb0',['🧸','☕','🍰','🛍️','🌹','💌','🎈','❤️'],"You're my favourite passenger, Makdu."],
+['New Year Sky','#07051f','#6b1244',['⭐','❤️','🌹','🎁','💌'],'THE WORLD IS BIG, THE SKY IS ENDLESS, BUT MY FAVOURITE PLACE IS STILL BESIDE YOU. ❤️']];
+const SWEET=['Remember our coffee dates?','More cake and coffee next year, please!','Thank you for all those beautiful memories.',"You're my favourite passenger, Makdu."];
+const PTS={'❤️':50,'💖':50,'⭐':20,'🎁':100,'🌹':75};
+function tell(m){note=m;noteT=6}
+function wrap(t,y,s,c='#fff'){x.font=`bold ${s}px Georgia`;let l='',a=[];for(const w of t.split(' ')){if(l&&x.measureText(l+w).width>W-30){a.push(l);l=''}l+=w+' '}a.push(l);x.shadowColor='#000';x.shadowBlur=6;a.forEach((q,i)=>txt(q,W/2,y+i*s*1.3,s,c));x.shadowBlur=0}
+function engine(on){if(!on){if(hum){hum.o.stop();hum.n.stop();hum=null}return}if(hum||!window.AudioContext)return;AC=AC||new AudioContext;
+const g=AC.createGain(),o=AC.createOscillator(),n=AC.createBufferSource(),f=AC.createBiquadFilter(),b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);
+for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;f.frequency.value=500;o.type='triangle';o.frequency.value=75;n.connect(f).connect(g);o.connect(g);g.connect(AC.destination);o.start();n.start();hum={o,n,g}}
+function transform(){mode='trans';tt=0;parts=[]}
+function takeoff(){mode='fly';ft=0;FX=W*.3;FY=350;VX=VY=0;air=[];pw={r:0,m:0,s:0};nx=0;cl=2;zn=-1;engine(true)}
+function plane(a,b,s,tilt){x.save();x.translate(a,b);x.scale(s,s);x.rotate(tilt);
+el(-48,-12,9,22,'#a50f30');el(0,0,58,27,'#e0264a');el(-6,13,32,9,'#a50f30');el(62,0,4,6+Math.abs(Math.sin(T*30))*24,'#fffa');el(58,0,7,7,'#e8c675');
+for(const d of[14,36]){el(d,-7,8,10,'#fff');el(d+2,-6,4,6,'#321')}x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(28,5,9,.4,2.7);x.stroke();
+heart(-18,-2,9,'#ffd76a');for(const d of[-1,1]){el(-44+d*8,-34,8,5,'#fff')}el(-44,-34,3,3,'#fff');x.restore()}
+function castle(a,b){for(const d of[-110,110]){box(a+d-22,b-150,44,150,'#7b2450');heart(a+d,b-170,26,'#ffd76a')}heart(a,b-130,95,'#d5316a');box(a-95,b-90,190,90,'#8e2d5c');box(a-28,b-55,56,55,'#ffd76a')}
+function backdrop(z){const c=ZONES[z],g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c[1]);g.addColorStop(1,c[2]);x.fillStyle=g;x.fillRect(-20,-20,W+40,H+40);
+const sc=(i,v)=>((i*211-T*v)%(W+240)+W+240)%(W+240)-120;
+for(let i=0;i<30;i++)el(sc(i,8),(i*89)%450,1.6,1.6,'#fffa');
+if(z==0)['#ff5c7a','#ffd23f','#6fe08a','#5cc8ff'].forEach((q,i)=>{x.strokeStyle=q+'99';x.lineWidth=12;x.beginPath();x.arc(W/2,620,300-i*13,3.14,6.28);x.stroke()});
+if(z==1)for(let i=0;i<4;i++)txt('🍦',sc(i,30),650,130);
+if(z==2){for(let i=0;i<9;i++){const a=sc(i,45),h=90+(i*53)%130;box(a,700-h,55,h,'#1b1440');for(let q=12;q<h-20;q+=28)box(a+12,700-h+q,30,10,'#ffdf80');txt('🚗',sc(i,100),685,22)}
+const a=sc(1,25);x.strokeStyle='#ffd76a';x.lineWidth=3;x.beginPath();x.arc(a,500,80,0,7);x.stroke();for(let i=0;i<8;i++){const q=T*.5+i*.785;x.beginPath();x.moveTo(a,500);x.lineTo(a+Math.cos(q)*80,500+Math.sin(q)*80);x.stroke();el(a+Math.cos(q)*80,500+Math.sin(q)*80,8,8,'#ff6fa5')}}
+if(z==3)for(let i=0;i<2;i++){const a=sc(i*3+1,35),b=130+i*330;box(a-48,b,96,120,'#fff8');const w=PIC.naturalWidth,h=PIC.naturalHeight;if(w){const k=Math.min(84/w,90/h);x.globalAlpha=.8;x.drawImage(PIC,a-w*k/2,b+6,w*k,h*k);x.globalAlpha=1}else txt('Our photo',a,b+55,14,'#6d1030')}
+if(z==4){el(W*.75,150,75,75,'#fff3c4');heart(sc(2,12),250,8,'#ff9ebb');const a=sc(3,260);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(a,90);x.lineTo(a+60,65);x.stroke()}
+for(let i=0;i<6;i++){const a=sc(i,22+i*4),b=80+(i*137)%540,q=z==1?'#6b3a2a88':z==4?'#7a2a6a88':'#ffffff55';for(const d of[-30,0,30])el(a+d,b-(d?0:14),34,22,q);if(z==0){el(a-8,b-10,3,3,'#532');el(a+8,b-10,3,3,'#532')}}}
+function sky(dt){
+if(mode=='trans'){tt+=dt;st=5;scene();const a=W/2,b=520;if(tt<3){car(a,b,1.3,1);el(a-40,b-48,20+Math.sin(T*8)*6,20,'#fff6a066');el(a+42,b-48,20+Math.sin(T*8)*6,20,'#fff6a066')}
+if(tt>1.5){heart(a,330,Math.min(45,(tt-1.5)*30),'#ffd23f');if(tt<4)burst(a,b-40,'#ffd76a',2)}
+if(tt>=3){x.globalAlpha=Math.min(1,tt-3);plane(a,b-40,1.6,0);x.globalAlpha=1}
+if(tt>5&&!ui.innerHTML)card("<h2>WAIT, MAKDU! OUR ADVENTURE ISN'T OVER YET!</h2><p>ONE LAST FLIGHT BEFORE THE NEW YEAR! ✈️❤️</p><p>Drag or use arrows / WASD to fly. Hold Space or Boost to speed up. Clouds with frowns bump you.</p>","LET'S FLY TOGETHER!",takeoff);return}
+if(mode=='land'){tt+=dt;backdrop(4);castle(W/2,640);const k=Math.min(1,tt/4),e=1-(1-k)**3;plane(FX+(W*.25-FX)*e,FY+(610-FY)*e,.8,(1-k)*.15);
+if(k==1){const a=W*.6;el(a,625,13,18,'#fff');el(a,600,15,14,'#fff');for(const d of[-6,6]){el(a+d,578,4,15,'#fff');el(a+d,599,2,3,'#321')}heart(a,540,28+Math.sin(T*4)*3,'#ff2e63')}
+if(Math.random()<dt*4)burst(R(W),80+R(220),['#ffd76a','#ff5c8a','#8fc0ff'][R(3)],35);
+if(tt>4)wrap(tt<9?'YOU MADE IT, MY LITTLE MAKDU!':tt<13?'THANK YOU FOR FLYING THROUGH THIS LITTLE ADVENTURE WITH ME.':ZONES[4][4],130,22,'#ffe9a8');
+if(tt>19){mode='fin';fin=4}return}
+ft=Math.min(180,ft+RD);const z=ft<30?0:ft<60?1:ft<90?2:ft<120?3:4;if(z!=zn){zn=z;tell(ZONES[z][4]);beep(500,.7,'sine',1100)}
+for(const k in pw)pw[k]-=RD;noteT-=dt;cl-=dt;
+const boost=(keys.Space||hold||pw.r>0)?1.8:1,k=Math.min(1,dt*5);
+VX+=(((keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0))*300-VX)*k;VY+=(((keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0))*320-VY)*k;
+FX=Math.max(50,Math.min(W-50,FX+VX*dt));FY=Math.max(110,Math.min(610,FY+VY*dt));
+if(hum){hum.g.gain.value=sfx?.025*boost:0}
+if((nx-=dt*boost)<0&&ft<175){nx=.55;const r=Math.random(),c=ZONES[z][3];air.push({x:W+50,y:110+R(500),k:r<.13?'cloud':r<.19?['🌈','🧲','🛡️'][R(3)]:c[R(c.length)]})}
+for(const o of air){o.x-=(150+z*12)*boost*dt;const good=o.k!='cloud';
+if(pw.m>0&&['❤️','💖','⭐'].includes(o.k)){o.x+=(FX-o.x)*dt*4;o.y+=(FY-o.y)*dt*4}
+if(!o.hit&&Math.hypot(o.x-FX,o.y-FY)<(good?52:46)){
+if(good){o.hit=1;burst(o.x,o.y,'#ffd76a',10);beep(800,.12,'sine',1500);if(o.k=='🌈')pw.r=6;else if(o.k=='🧲')pw.m=8;else if(o.k=='🛡️')pw.s=20;else{score+=PTS[o.k]||20;if(o.k=='⭐')got.fs=(got.fs||0)+1;if(o.k=='❤️'||o.k=='💖')got.fh=(got.fh||0)+1;
+if(o.k=='🎁'||o.k=='💌'||(z==3&&Math.random()<.5))tell(SWEET[R(4)])}}
+else if(cl<=0){o.hit=1;cl=1.5;if(pw.s>0){pw.s=0;tell('Cloud shield saved you!')}else{score=Math.max(0,score-10);shake=.3;beep(220,.3,'sine',90)}}}}
+air=air.filter(o=>o.x>-60&&!(o.hit&&o.k!='cloud'));
+backdrop(z);if(ft>165)castle(W+150-(ft-165)/15*(W*.5+150),640);
+for(const o of air){if(o.k=='cloud'){for(const d of[-24,0,24])el(o.x+d,o.y-(d?0:12),27,20,'#8d86a8');txt('︵',o.x,o.y+8,22,'#221');el(o.x-9,o.y-6,3,3,'#221');el(o.x+9,o.y-6,3,3,'#221')}else txt(o.k,o.x,o.y+Math.sin(T*4+o.x/50)*5,34)}
+parts.push({x:FX-50,y:FY,vx:-200,vy:R(60)-30,l:.6,c:pw.r>0?['#ff5c7a','#ffd23f','#6fe08a','#5cc8ff'][R(4)]:'#fff'});
+if(pw.s>0)el(FX,FY,75,55,'#bfe8ff55');x.globalAlpha=cl>.5&&Math.sin(T*25)<0?.4:1;plane(FX,FY+Math.sin(T*3)*4,.8,VY/1400);x.globalAlpha=1;
+const big=ft>=175?'LOOK! OUR NEW YEAR DESTINATION!':ft>=165?'JUST A LITTLE MORE... ❤️':ft>=150&&ft<158?"WE'RE ALMOST THERE, MY LITTLE MAKDU!":noteT>0?note:'';if(big)wrap(big,135,18,'#fff3c4');
+if(ft>=180){mode='land';tt=0;engine(false)}}
+addEventListener('keydown',e=>{if(mode=='fly'){keys[e.code]=1;if(e.code=='Space'||e.code.startsWith('Arrow'))e.preventDefault()}});
+addEventListener('keyup',e=>keys[e.code]=0);addEventListener('blur',()=>{keys={};hold=false});
+cv.addEventListener('pointerdown',e=>drag=[e.clientX,e.clientY]);
+cv.addEventListener('pointermove',e=>{if(mode=='fly'&&drag){const k=H/innerHeight;FX+=(e.clientX-drag[0])*k*1.3;FY+=(e.clientY-drag[1])*k*1.3;drag=[e.clientX,e.clientY]}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{drag=null;hold=false});
+$('pow').addEventListener('pointerdown',()=>{if(mode=='fly')hold=true});
+menu();requestAnimationFrame(loop);
+</script></body></html>
