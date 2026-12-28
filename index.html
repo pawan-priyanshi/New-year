@@ -1,7 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pawanshi: The Great New Year Escape</title>
-<meta name="claude:search" content="A romantic three-lane driving adventure with a little red car, six worlds, missions, power-ups, boss fights and a New Year 2027 letter.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1d0a2e;font:16px/1.55 'Trebuchet MS',sans-serif;color:#fff0d0}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
@@ -18,51 +17,111 @@ button{font:bold 15px 'Trebuchet MS',sans-serif;color:#fff;background:#b9163f;bo
 .photo i{position:absolute;font-style:normal;font-size:24px;text-shadow:0 0 12px #ffd76a;animation:glow 1.8s infinite alternate}
 @keyframes glow{to{opacity:.35}}@media(prefers-reduced-motion:reduce){.photo i{animation:none}}
 .wrap{padding:16px 14px 0}
+.say{white-space:pre-line}details{text-align:left;margin:8px 0}summary{cursor:pointer;color:#ffdc8a;font-weight:bold}
 </style></head><body><canvas id="c"></canvas><div id="hud"></div><div id="ui"></div>
 <div class="row" style="left:10px"><button id="mus">Music off</button><button id="snd">Sounds on</button></div>
 <div class="row" style="right:10px"><button id="pow">No power</button></div>
-<audio id="song" src="./song.mp3" loop preload="auto"></audio>
+<audio id="song" loop preload="auto"></audio>
 <script>
-const CONFIG={
-photo: "photo.jpeg"
-};
-const PIC=new Image();PIC.alt='Our New Year photo';
-const picReady=new Promise(r=>{PIC.onload=()=>r(true);PIC.onerror=()=>{console.error('Photo failed to load:',PIC.src);r(false)}});
-PIC.src=CONFIG.photo;
+/* ===== ASSETS: put these folders beside index.html ===== */
+const TRACKS=['august','september','october','november','december','extralove','final-flight'].map(n=>`songs/${n}.mp3`);
+const PHOTOS=['august','september','october','november','december','extra-love'].map(n=>`photos/${n}.jpg`);
+const IMGS=PHOTOS.map(s=>{const i=new Image();i.src=s;return i});
+const CAPS=[['August','Where it all started, Billi.'],['September','A little moment, a beautiful memory.'],['October','You make ordinary days special.'],['November','More memories with my favourite human.'],['December','A year I will keep.'],['Extra Love','And this is my favourite: us.']];
+function fig(i,cap=CAPS[i][1]){return `<div class="wrap"><figure class="photo" ${i==5?'style="border-radius:40% 40% 8px 8px"':''}><i style="left:-24px;top:-24px">❤️</i><i style="right:-24px;bottom:-22px">✨</i><img src="${PHOTOS[i]}" alt="${CAPS[i][0]}" onerror="this.outerHTML='<div class=ph>Our ${CAPS[i][0]} photo goes here ❤️<br>${PHOTOS[i]}</div>'"><figcaption>${cap}</figcaption></figure></div>`}
+
 const $=i=>document.getElementById(i),cv=$('c'),x=cv.getContext('2d'),ui=$('ui'),song=$('song');
 const H=700,HZ=230,PY=580;let W,S,LW;
 function size(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;S=cv.height/H;W=cv.width/S;LW=Math.min(160,W/3.2)}
 addEventListener('resize',size);size();
-// name, sky, ground, memory, after-card, obstacle, boss, token
+
+/* ===== STORY: six worlds ===== */
+// name, sky, ground, opening, victory, obstacle, boss, token
 const WD=[
-['The City of Beginnings','#3a2470','#ff9a6b','Every beautiful journey begins somewhere. And I am so happy ours began.',"Hey Makdu! You're doing amazing already. ❤️",'car','Traffic Cone Monster','cone'],
-['The Memory Forest','#1c0c45','#8b4fb0','Some of my favourite memories are the little moments we never planned.','Thank you for becoming such a beautiful part of my life.','log','Rolling Log Monster','log'],
-['Pacific Mall Adventure','#123a66','#e86aa0','Pacific Mall, shopping, Mexican food, chocolate ice cream, clothes, the watch and that unforgettable cab ride. Date 4.0 will always be special.','Some dates become memories we never want to forget.','cart','Giant Shopping Trolley','cart'],
-['Coffee and Cake Highway','#150d35','#9a4a3a','Coffee, cake, conversations and you. Sometimes the simplest moments become my favourites.','I hope we have countless more coffee and cake moments.','cake','Flying Cake Monster','cake'],
-['The Storm of Misunderstandings','#0c0618','#4a2458',"We won't always have perfect days. But I hope we keep learning, communicating and understanding each other.",'Even when things get difficult, I hope we keep choosing understanding.','log','Storm Cloud','bolt'],
-['The New Year Express','#070b33','#7a1a40','One more year, so many memories and so many more adventures waiting for us.',"Now let's welcome another year together!",'car','The Midnight Clock','num']];
+['August: The Beginning','#3a2470','#ff9a6b',`Heyyy, my little Makdu! ❤️
+
+Remember when we were just two people who started talking about class timings and a research paper?
+
+Who knew one little conversation would become something this beautiful?
+
+Welcome to August, the beginning of our little story.`,`And somewhere between those cat stickers, coffees, research papers and endless conversations, you became someone I genuinely looked forward to seeing every day.`,'car','Traffic Cone Monster','cone'],
+['September: Little Things Became Special','#1c0c45','#8b4fb0',`Makdu, this was the month when little things started becoming very special.
+
+A side hug, holding hands, random photographs, coffee, movies and our first proper date.
+
+Ready to revisit September?`,`I remember these details because these days mattered to me.
+
+Thank you for making ordinary college days feel extraordinary.`,'log','Rolling Log Monster','log'],
+['October: Growing Closer','#123a66','#e86aa0',`Two people, a few days apart, slowly finding their way back to each other.
+
+October was full of dates, hugs, flowers, shopping, silly conversations and moments I wish I could replay.`,`Some people remember dates.
+
+I remember how happy I was standing next to you on those dates.`,'cart','Giant Shopping Trolley','cart'],
+['November: Little Surprises','#150d35','#9a4a3a',`Welcome to my secret gift room!
+
+November was full of surprises, planning, handwritten letters, gifts, little celebrations and moments I wanted you to remember forever.`,`I spent so much time planning those gifts because I wanted you to feel even a little of the happiness you have brought into my life.
+
+Thank you for every surprise, every effort and every little thing.`,'cake','Flying Cake Monster','cake'],
+['December: A Year to Remember','#0c0618','#4a2458',`December.
+
+A month to pause, look back and realise how much has happened.
+
+From one little message about class timings to six worlds of memories.
+
+We've laughed, learned, understood each other and grown.`,`Not every day has to be perfect.
+
+What matters is that we keep communicating, understanding each other and making efforts.
+
+Thank you for being part of my year, Priyanshi.`,'log','Storm Cloud','bolt'],
+['Extra Love: 100% Pawanshi','#070b33','#7a1a40',`One final driving adventure, Makdu!
+
+This world isn't about a particular month. It's about YOU.
+
+Billi. Makdu. My favourite human. My favourite coffee partner. My favourite person to annoy.
+
+Your Hawa has collected a little extra love for you.`,`YOU DID IT, MY LITTLE MAKDU!
+
+Six worlds. Six love crystals. Countless memories.
+
+100% PAWANSHI! ❤️
+
+But wait... our adventure isn't over. There's one final flight waiting for us.`,'car','The Midnight Clock','num']];
+const MEM=[
+"10–12 Aug: we started talking more in college|13 Aug: you asked about class timings, and if I wanted to co-write a research paper|Dinner and talks about friends, family, relationships and life|Cat stickers, memes and your iconic “You're always welcome”|15 Aug: walking around campus in the rain, talking for hours|17 Aug: our sticker war in the quiet campus seats|18 Aug: you treated me to cold coffee|19 Aug: almost twelve hours together, coffee, sandwiches, the same spoon, then Google Meet for the pending presentation|23 Aug: lakeside talks about family, childhood and the past|26 Aug: Irish cold coffee and brownies|27 Aug: helping you board the bus to Gujarat and realising how much I missed you|28 Aug: almost two hours on video call|30 Aug: “I missed you a lot”|31 Aug: meeting you again and feeling welcomed by your family",
+"3 Sep: our first Spanish class, where I quietly wrote “Te Amo” for you|4 Sep: I kept a fast with you, and your happiness meant a lot|8 Sep: side hug and holding hands by the lake; we agreed to take it slow, with your time and space|11 Sep: Formal Day, holding hands, food I brought you, your beautiful pictures|12 Sep: first real date at Pink Square Mall, teddy-bear glass bottle, photo booth, burgers in C-Scheme, old Hindi songs in the cab, the lake again|19 Sep: Radhashtami fast, and DEXA began: you Vice President, me President|21 Sep: Cocktail 2 in the library, holding hands|23–24 Sep: after Do Patti you noticed something was wrong and listened without judging|25 Sep: the website asking you out, a cookie by the lake, a hug, a kiss, Jab Harry Met Sejal|26 Sep: Mall of Jaipur, pizza, garlic bread, fries, coffee, two movies, shopping|27 Sep: rain, campus lights, coffee, cookies and your first kiss on my cheek",
+"1 Oct: going home felt strange; college had become our little world|5 Oct: the hug and kiss after being away, both waiting for the other to call first!|10 Oct: our big date, two movies, shopping, food, flowers, holding hands, little kisses, cab talks; we didn't want the day to end|15 Oct: away from the Garba crowd I told you my feelings, and you honestly shared your feelings and fears|The six-foot panda and your adorable reaction|17–31 Oct: college, coffee, cookies, movies, assignments, silly talks|The Pawanshi gift mission began",
+"Moon, lamp, photo frame, teddy, airplane pen holder, smiley clock, evil eye, rabbit diary, handwritten diary, letters and QR code|Two websites, an eight-page letter and six parcel tasks|11–14 Nov: empty campus nights, wishing Divya happy birthday, sunset, coffee, cookies|Princess Day: a castle website and a strawberry lamp, because strawberries are our thing|24 Nov: Gurudwara, bowing our heads at the same time, langar, dancing, reels|Makdu, never apologise for being human around me, even when you feel sick. Be completely yourself|25 Nov: Alice in Borderland, and you excited for my birthday|26 Nov: my 21st; you wished me first on video call and again at 11:59 PM. Your presence was one of the best gifts|28 Nov: Date 4.0 at Pacific Mall, Mexican food, the unusual cab ride, messages, gifts, surprises|That watch. I kept counting money, but I noticed all your effort and love",
+"Look how far we've come|Remember our first conversations?|Remember the coffees and cookies?|Remember the dates and silly jokes?|Remember how everything began?|There is so much more waiting for us",
+"Billi, Makdu, your Hawa, White Chocolate, your Bina Poonch Wala Bandar|Strawberry memories, coffee and cake, shopping dates|Random conversations, silly jokes, and little things you don't realise I notice|You care about my physical health and remind me to look after myself|You notice my posture|You motivate and encourage me|You listen when I feel low and understand my emotions|You remember little details|You encourage me to communicate|You accept my silly and emotional side|You make ordinary days special"];
 const MS=[{coin:20},{heart:10},{bag:3,watch:1},{cup:5,row:3},{heart:3},{coin:25}];
+const MT=['Collect 20 coins for our first coffees','Catch 10 hearts for our little moments','Grab 3 shopping bags and 1 watch','Pick up 5 cups of coffee and dodge 3 in a row','Hold on to 3 hearts through the storm','Collect 25 coins of extra love'];
+
+/* ===== FINAL LETTER ===== */
 const POW=['Shield','Magnet','Rocket','Freeze','2nd chance'],LET=`My little Makdu,
 
 Happy New Year, Priyanshi!
 
 Before this new year begins, I just want to thank you for being such an important part of my life.
 
-Thank you for the laughter, the conversations, the dates, the surprises, the care and all the little things that you do.
+Thank you for messaging me that day, and for asking me to work on a research paper.
 
-Thank you for listening to my endless stories, tolerating my nonsense, supporting me and making even ordinary days feel special.
+Thank you for the dinners, conversations, coffees, cookies and random walks, and for making ordinary college days feel special.
 
-I don't know exactly what this year will bring us. There will probably be busy days, difficult moments, silly arguments, achievements, surprises and countless new memories.
+Thank you for the dates, the gifts, the websites, the messages and all the little surprises.
 
-But I hope we experience as much of it together as we can.
+Thank you for listening to my nonsense, and for understanding when I struggle to explain what I'm feeling.
 
-I want to see you happy, achieve your dreams, grow with you, motivate you and become someone who makes you feel loved and appreciated.
+Thank you for caring about my health, my future, my family and my happiness. Thank you for making me feel wanted.
+
+Thank you for being comfortable enough to show me your unfiltered side.
+
+If I could go back to August, I would still say yes to that research paper. Look at all the beautiful things that started from one little message.
+
+I don't know exactly what this year will bring us. There will probably be busy days, difficult moments, silly arguments, achievements and countless new memories. I want to see you happy, achieve your dreams, grow with you and make you feel loved and appreciated.
 
 I don't expect every day to be perfect. I just hope we keep communicating, understanding each other and making efforts for one another.
 
-And I have one little wish for this year:
-
-More dates, more coffee, more cake, more random conversations, more laughter, more adventures and more memories with my favourite girl.
+And my little wish for this year: more dates, more coffee, more cake, more random conversations, more laughter, more adventures and more memories with my favourite girl.
 
 I hope this year brings you happiness, good health, success, peace and everything your heart wishes for.
 
@@ -72,25 +131,37 @@ Happy New Year, my little Makdu.
 
 I love you so much.
 
-Forever your Hawa. ❤️`;
+Forever your Hawa. ❤️
+
+Pawan`;
+
+/* ===== ORIGINAL GAME ===== */
 let mode='menu',st=0,score=0,coins=0,hearts=0,T=0,dist,got,hp,inv,lane,cx,jy,slide,items,parts,next,boss,atk,powers,act,left,save2,shake,bossCheck=false,msg='',msgT=0,done,fin=0,sfx=true,AC;
 const R=n=>Math.random()*n|0;
 function beep(f,d=.1,ty='sine',to=f){if(!sfx||!window.AudioContext)return;AC=AC||new AudioContext;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=ty;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(AC.destination);o.start();o.stop(n+d)}
 function card(h,b,f){ui.innerHTML=`<div class="card">${h}<p><button id="go">${b}</button></p></div>`;$('go').onclick=()=>{ui.innerHTML='';f()}}
 function say(m){msg=m;msgT=2.5}
 function load(){const k=bossCheck;items=[];parts=[];got={};dist=k?500:0;hp=3;inv=0;lane=0;cx=0;jy=0;slide=0;next=1;boss=null;powers=[];act=null;left=0;save2=false;shake=0;done=k}
-function intro(){mode='card';load();const w=WD[st],goal=Object.entries(MS[st]).map(([k,n])=>`${n} ${k=='row'?'dodges in a row':k}`).join(' and ');
-card(`<h2>World ${st+1}: ${w[0]}</h2><p><i>${w[3]}</i></p><p>Mission: ${goal}, and drive 500 m. Then beat the ${w[6]}.</p>`,bossCheck?'Retry boss':'Drive',()=>mode='play')}
-function menu(){engine(false);mode='menu';st=0;score=coins=hearts=0;bossCheck=false;load();card('<h2>Pawanshi: The Great New Year Escape</h2><p>One little car. Six crazy adventures. A whole year of memories.</p><p>Priyanshi, you are the driver. Reach the New Year celebration before midnight!</p><p>Swipe or arrows: left, right, up to jump, down to slide. Space or the button uses a power-up. Jump logs and barriers, slide under striped gates, dodge the rest.</p>','Start adventure',()=>{playSong();intro()})}
+function intro(){mode='card';load();track(st);const w=WD[st];
+card(`<h2>World ${st+1}: ${w[0]}</h2><p class="say">${w[3]}</p><details><summary>Our memories</summary><ul>${MEM[st].split('|').map(m=>`<li>${m}</li>`).join('')}</ul></details><p>Mission: ${MT[st]}, and drive 500 m. Then beat the ${w[6]}.</p>`,bossCheck?'Retry boss':'Drive',()=>mode='play')}
+function menu(){engine(false);mode='menu';st=0;score=coins=hearts=0;bossCheck=false;load();card('<h2>Pawanshi: The Great New Year Escape</h2><p>One little car. Six crazy adventures. A whole year of memories.</p><p>Priyanshi, you are the driver. Reach the New Year celebration before midnight!</p><p>Swipe or arrows: left, right, up to jump, down to slide. Space or the button uses a power-up. Jump logs and barriers, slide under striped gates, dodge the rest.</p>','Start adventure',()=>{musicOn=true;intro()})}
 function move(k){if(mode!='play')return;if(k=='L')lane=Math.max(-1,lane-1);if(k=='R')lane=Math.min(1,lane+1);if(k=='U'&&jy<=0){jy=.01;slide=0;beep(300,.2,'sine',600)}if(k=='D'){slide=.7;jy=0}if(k=='P'&&powers.length&&!act){const p=powers.shift();beep(400,.4,'triangle',1200);say(POW[p]+'!');if(p==4)save2=true;else{act=p;left=p==0?12:6}}}
 addEventListener('keydown',e=>{const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',Space:'P'}[e.code];if(k&&mode=='play'){e.preventDefault();if(!e.repeat)move(k)}});
 let sw;cv.onpointerdown=e=>sw=[e.clientX,e.clientY];
 cv.onpointermove=e=>{if(!sw)return;const a=e.clientX-sw[0],b=e.clientY-sw[1];if(Math.max(Math.abs(a),Math.abs(b))>30){move(Math.abs(a)>Math.abs(b)?(a<0?'L':'R'):(b<0?'U':'D'));sw=null}};
-$('pow').onclick=()=>move('P');function label(t){$('mus').textContent=t||(song.error?'Song not found':song.paused?'Music off':'Music on')}
-function playSong(){if(song.error)song.load();const p=song.play();if(p)p.then(()=>label()).catch(e=>{console.warn('Music:',e.name,song.currentSrc);label(song.error?'Song not found':'Tap for music')})}
-song.onplaying=song.onpause=()=>label();song.onerror=()=>label();
-$('mus').onclick=()=>song.paused?playSong():song.pause();
+$('pow').onclick=()=>move('P');
+
+/* ===== MUSIC: one player, so tracks can never overlap ===== */
+let musicOn=false,cur=-1,fader;
+function label(t){$('mus').textContent=t||(!musicOn?'Music off':song.error?'Song not found':song.paused?'Tap for music':'Music on')}
+function playSong(){if(!musicOn)return label();const p=song.play();if(p)p.then(()=>label()).catch(e=>{console.warn('Music:',e.name,song.src);label()})}
+function track(i){if(i==cur){playSong();return}cur=i;clearInterval(fader);let n=song.paused?0:8;
+fader=setInterval(()=>{if(n>0){song.volume=--n/8;return}clearInterval(fader);song.src=TRACKS[i];song.volume=0;playSong();
+fader=setInterval(()=>{song.volume=++n/8;if(n>=8)clearInterval(fader)},60)},60)}
+song.onplaying=song.onpause=song.onerror=()=>label();
+$('mus').onclick=()=>{if(musicOn&&!song.paused){musicOn=false;song.pause()}else{musicOn=true;if(cur<0)track(0);else{if(song.error)song.load();playSong()}}label()};
 $('snd').onclick=()=>{sfx=!sfx;$('snd').textContent=sfx?'Sounds on':'Sounds off'};
+
 function add(k,l,z=1){items.push({k,l,z})}
 function burst(a,b,c,n=16){for(let i=0;i<n;i++)parts.push({x:a,y:b,vx:R(300)-150,vy:R(300)-200,l:1,c})}
 function hurt(){if(inv>0||act==2)return;got.row=0;inv=1.6;beep(160,.3,'sawtooth',50);if(act==0){act=null;say('Shield saved you!');return}shake=.4;
@@ -102,7 +173,7 @@ else if(k=='gift'){score+=100;say(['Gift: +100 and one flying kiss','Gift: you o
 else if(k=='token'){boss.hp--;score+=50;say('Direct hit!');beep(200,.4,'square',800);if(!boss.hp)win();return}
 got[k]=(got[k]||0)+1}
 function win(){score+=700;bossCheck=false;mode='card';burst(W/2,300,'#ff6fa5',60);beep(520,.8,'triangle',1560);
-card(`<h2>Boss defeated!</h2><p>Love crystal ${st+1} of 6 is yours. 💎 +700</p><p>${WD[st][4]}</p>`,st<5?'Next world':'Continue',()=>{if(st<5){st++;intro()}else transform()})}
+card(`<h2>Boss defeated!</h2><p class="say">${WD[st][4]}</p><p>Love crystal ${st+1} of 6 unlocked. 💎 +700</p>${fig(st)}`,st<5?'Next world':'Continue',()=>{if(st<5){st++;intro()}else transform()})}
 function update(dt){const rocket=act==2,sl=act==3?.55:1,v=(.42+st*.045)*sl*(rocket?1.9:1);
 inv-=dt;slide-=dt;shake-=dt;msgT-=dt;if(act!=null&&(left-=dt)<=0){act=null;inv=1}
 if(jy>0){jy+=dt;if(jy>.75)jy=0}cx+=(lane*LW-cx)*Math.min(1,dt*14);
@@ -164,11 +235,16 @@ function drawBoss(){const a=W/2+Math.sin(T*2)*40,b=190+Math.sin(T*3)*8;
 if(st==5){el(a,b,75,75,'#e8c675');el(a,b,62,62,'#fff4d6')}else if(st==4){for(const d of[-55,0,55])el(a+d,b-(d?0:25),52,45,'#54416e')}else thing(WD[st][7],a,b+75,1.9);
 for(const d of[-18,18]){el(a+d,b-8,10,12,'#fff');el(a+d,b-6,5,6,'#111')}x.strokeStyle='#111';x.lineWidth=4;x.beginPath();x.arc(a,b+28,14,3.6,5.8);x.stroke();
 for(let i=0;i<3;i++)heart(W/2-30+i*30,100,10,i<boss.hp?'#ff2e63':'#555')}
+
+/* ===== NEW YEAR FINALE: 10 to 1 countdown ===== */
 function finale(dt){fin+=dt;st=5;scene();if(fin<4){car(W/2,PY-fin*40,1.4-fin*.15);box(W/2-110,200,30,200,'#e8c675');box(W/2+80,200,30,200,'#e8c675')}
-else{car(W/2,520,1.5,1);if(fin<9){el(W/2,230,80,80,'#e8c675');txt(9-(fin|0),W/2,230,90,'#4b0d29')}else{txt('HAPPY NEW YEAR 2027,',W/2,200,Math.min(34,W/13),'#ffd76a');txt('PRIYANSHI! ❤️',W/2,245,Math.min(38,W/11),'#ffd76a');
-if(fin>13){box(W/2+90,490,50,45,'#7b4dff');heart(W/2+Math.max(0,15-fin)*55,360,50+Math.sin(T*4)*5,'#ff2e63')}}}
+else{car(W/2,520,1.5,1);if(fin<14){el(W/2,230,80,80,'#e8c675');txt(14-(fin|0),W/2,230,90,'#4b0d29')}else{
+['One year of memories.','A thousand reasons to smile.','And so many adventures still waiting for us.'].forEach((t,i)=>wrap(t,80+i*32,14,'#ffe9a8'));
+txt('HAPPY NEW YEAR 2027,',W/2,200,Math.min(34,W/13),'#ffd76a');txt('PRIYANSHI! ❤️',W/2,245,Math.min(38,W/11),'#ffd76a');
+for(let i=0;i<30;i++){const a=(i*83)%W,b=(i*97+T*60)%H;i%3?box(a,b,6,10,['#ffd76a','#ff5c8a','#8fc0ff'][i%3]):heart(a,b,7,'#ff9ebb')}
+if(fin>18){box(W/2+90,490,50,45,'#7b4dff');heart(W/2+Math.max(0,20-fin)*55,360,50+Math.sin(T*4)*5,'#ff2e63')}}}
 if(fin>4&&Math.random()<dt*5)burst(R(W),100+R(250),['#ffd76a','#ff5c8a','#8fc0ff'][R(3)],35);
-if(fin>17){mode='end';picReady.then(ok=>{card(`<div class="wrap"><figure class="photo"><i style="left:-24px;top:-24px">❤️</i><i style="right:-24px;top:-24px">🎆</i><i style="left:-24px;bottom:-22px">✨</i><i style="right:-24px;bottom:-22px">💗</i><span id="pic"></span><figcaption>My favourite person, my favourite beginning to another year. ❤️</figcaption></figure></div><h2>A little New Year note for my Makdu ❤️</h2>${LET.split('\n\n').map(p=>`<p style="text-align:left">${p}</p>`).join('')}<p>MY FAVOURITE PART OF LAST YEAR WAS YOU.</p><p>MY FAVOURITE HOPE FOR THIS YEAR IS MORE OF US.</p><h2>100% PAWANSHI ❤️</h2><p>Score: ${score}</p>`,'Replay from World 1',menu);if(ok)$('pic').replaceWith(PIC);else $('pic').outerHTML=`<div class="ph">Our photo goes here ❤️<br>Could not load ${PIC.src}</div>`})}}
+if(fin>22){mode='end';card(`${fig(5,'My favourite person, my favourite beginning to another year. ❤️')}<h2>A little New Year note for my Makdu ❤️</h2>${LET.split('\n\n').map(p=>`<p style="text-align:left">${p}</p>`).join('')}<p>MY FAVOURITE PART OF LAST YEAR WAS YOU.</p><p>MY FAVOURITE HOPE FOR THIS YEAR IS MORE OF US.</p><h2>100% PAWANSHI ❤️</h2><p>Score: ${score}</p>`,'Replay from World 1',menu)}}
 function frame(dt){T+=dt;x.setTransform(S,0,0,S,0,0);
 if(shake>0){shake-=dt/2;x.translate(R(12)-6,R(12)-6)}
 if(mode=='play')update(dt);
@@ -184,28 +260,36 @@ if(fly){const s=ft|0;hud.innerHTML=`${s/60|0}:${String(s%60).padStart(2,'0')} / 
 if(play){hud.textContent=`World ${st+1}/6 | Score ${score} | Coins ${coins} | Hearts ${hearts} | Health ${'❤'.repeat(Math.max(0,hp))} | ${boss?'BOSS: '+WD[st][6]:Math.min(500,dist|0)+'/500 m, '+Object.entries(MS[st]).map(([k,n])=>`${k} ${Math.min(n,got[k]||0)}/${n}`).join(', ')}`;
 $('pow').textContent=act!=null?`${POW[act]} ${Math.ceil(left)}s`:powers.length?'Use '+POW[powers[0]]:save2?'2nd chance ready':'No power'}}
 let last=0;function loop(n){RD=Math.min(.5,(n-last)/1000||0);frame(Math.min(.05,(n-last)/1000||0));last=n;requestAnimationFrame(loop)}
-/* ---- PAWANSHI SKY JOURNEY ---- */
-let ft=0,RD=0,FX,FY,VX,VY,air,pw,tt,nx,cl,note='',noteT=0,keys={},hold=false,drag=null,hum=null,zn;
+
+/* ===== PAWANSHI SKY JOURNEY ===== */
+let ft=0,RD=0,FX,FY,VX,VY,air,pw,tt,nx,cl,note='',noteT=0,keys={},hold=false,drag=null,hum=null,zn,lm;
 const ZONES=[
-['Candy Clouds','#5b2a8c','#ff9ccc',['❤️','⭐','🍬'],'Makdu, look how beautiful the sky is! I wish we could explore every little corner of the world together.'],
-['Strawberry and Chocolate Sky','#c2477a','#ffd3b0',['🍓','🍫','🍪','🍦','🧁','🍬'],"A little strawberry, some chocolate, ice cream and you. Honestly, that's a pretty perfect world."],
-['City of Lights','#0d1650','#8a3b78',['🎁','💖','⭐'],'Thank you for making ordinary days feel like little celebrations.'],
-['Magical Memory Sky','#3c2466','#e58fb0',['🧸','☕','🍰','🛍️','🌹','💌','🎈','❤️'],"You're my favourite passenger, Makdu."],
+['Candy Clouds','#5b2a8c','#ff9ccc',['❤️','⭐','🍬'],"Look how far we've come, Makdu. ❤️"],
+['Strawberry and Chocolate Sky','#c2477a','#ffd3b0',['🍓','🍫','🍪','🍦','🧁','🍬'],"Strawberry, chocolate, coffee, ice cream and you. That's a pretty perfect September."],
+['City of Lights','#0d1650','#8a3b78',['🎁','💖','⭐'],'October made ordinary days feel like little celebrations.'],
+['Magical Memory Sky','#3c2466','#e58fb0',['🧸','☕','🍰','🛍️','🌹','💌','🎈','❤️'],'Thank you for every little effort.'],
 ['New Year Sky','#07051f','#6b1244',['⭐','❤️','🌹','🎁','💌'],'THE WORLD IS BIG, THE SKY IS ENDLESS, BUT MY FAVOURITE PLACE IS STILL BESIDE YOU. ❤️']];
+const LINES=[['From one research-paper conversation to all these memories.','August was where our sweetness began.'],
+['Remember our coffee dates?','Our first proper date still makes me smile.'],
+['Flowers, movies, shopping and you.','I remember how happy I was standing next to you.'],
+['All those gifts were little pieces of my love.',"You're my favourite passenger."],
+['Wherever life takes us, I hope we keep making room for each other.','More coffee dates, more cake, more photographs and more adventures.']];
 const SWEET=['Remember our coffee dates?','More cake and coffee next year, please!','Thank you for all those beautiful memories.',"You're my favourite passenger, Makdu."];
 const PTS={'❤️':50,'💖':50,'⭐':20,'🎁':100,'🌹':75};
 function tell(m){note=m;noteT=6}
 function wrap(t,y,s,c='#fff'){x.font=`bold ${s}px Georgia`;let l='',a=[];for(const w of t.split(' ')){if(l&&x.measureText(l+w).width>W-30){a.push(l);l=''}l+=w+' '}a.push(l);x.shadowColor='#000';x.shadowBlur=6;a.forEach((q,i)=>txt(q,W/2,y+i*s*1.3,s,c));x.shadowBlur=0}
 function engine(on){if(!on){if(hum){hum.o.stop();hum.n.stop();hum=null}return}if(hum||!window.AudioContext)return;AC=AC||new AudioContext;
 const g=AC.createGain(),o=AC.createOscillator(),n=AC.createBufferSource(),f=AC.createBiquadFilter(),b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);
-for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;f.frequency.value=500;o.type='triangle';o.frequency.value=75;n.connect(f).connect(g);o.connect(g);g.connect(AC.destination);o.start();n.start();hum={o,n,g}}
-function transform(){mode='trans';tt=0;parts=[]}
-function takeoff(){mode='fly';ft=0;FX=W*.3;FY=350;VX=VY=0;air=[];pw={r:0,m:0,s:0};nx=0;cl=2;zn=-1;engine(true)}
+for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;n.buffer=b;n.loop=true;f.frequency.value=500;o.type='triangle';o.frequency.value=75;n.connect(f).connect(g);o.connect(g);g.connect(AC.destination);g.gain.value=0;o.start();n.start();hum={o,n,g}}
+function transform(){mode='trans';tt=0;parts=[];boss=null;track(6)}
+function takeoff(){mode='fly';ft=0;FX=W*.3;FY=350;VX=VY=0;air=[];pw={r:0,m:0,s:0};nx=0;cl=2;zn=-1;lm=0;noteT=0;engine(true)}
 function plane(a,b,s,tilt){x.save();x.translate(a,b);x.scale(s,s);x.rotate(tilt);
 el(-48,-12,9,22,'#a50f30');el(0,0,58,27,'#e0264a');el(-6,13,32,9,'#a50f30');el(62,0,4,6+Math.abs(Math.sin(T*30))*24,'#fffa');el(58,0,7,7,'#e8c675');
 for(const d of[14,36]){el(d,-7,8,10,'#fff');el(d+2,-6,4,6,'#321')}x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(28,5,9,.4,2.7);x.stroke();
 heart(-18,-2,9,'#ffd76a');for(const d of[-1,1]){el(-44+d*8,-34,8,5,'#fff')}el(-44,-34,3,3,'#fff');x.restore()}
 function castle(a,b){for(const d of[-110,110]){box(a+d-22,b-150,44,150,'#7b2450');heart(a+d,b-170,26,'#ffd76a')}heart(a,b-130,95,'#d5316a');box(a-95,b-90,190,90,'#8e2d5c');box(a-28,b-55,56,55,'#ffd76a')}
+// floating photo frame, keeps the picture's proportions
+function polaroid(i,a,b){box(a-48,b,96,122,'#fffd');const p=IMGS[i],w=p.naturalWidth,h=p.naturalHeight;if(w){const k=Math.min(84/w,90/h);x.drawImage(p,a-w*k/2,b+6+(90-h*k)/2,w*k,h*k)}else heart(a,b+48,18,'#ff6f91');txt(CAPS[i][0],a,b+108,13,'#6d1030')}
 function backdrop(z){const c=ZONES[z],g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,c[1]);g.addColorStop(1,c[2]);x.fillStyle=g;x.fillRect(-20,-20,W+40,H+40);
 const sc=(i,v)=>((i*211-T*v)%(W+240)+W+240)%(W+240)-120;
 for(let i=0;i<30;i++)el(sc(i,8),(i*89)%450,1.6,1.6,'#fffa');
@@ -213,7 +297,7 @@ if(z==0)['#ff5c7a','#ffd23f','#6fe08a','#5cc8ff'].forEach((q,i)=>{x.strokeStyle=
 if(z==1)for(let i=0;i<4;i++)txt('🍦',sc(i,30),650,130);
 if(z==2){for(let i=0;i<9;i++){const a=sc(i,45),h=90+(i*53)%130;box(a,700-h,55,h,'#1b1440');for(let q=12;q<h-20;q+=28)box(a+12,700-h+q,30,10,'#ffdf80');txt('🚗',sc(i,100),685,22)}
 const a=sc(1,25);x.strokeStyle='#ffd76a';x.lineWidth=3;x.beginPath();x.arc(a,500,80,0,7);x.stroke();for(let i=0;i<8;i++){const q=T*.5+i*.785;x.beginPath();x.moveTo(a,500);x.lineTo(a+Math.cos(q)*80,500+Math.sin(q)*80);x.stroke();el(a+Math.cos(q)*80,500+Math.sin(q)*80,8,8,'#ff6fa5')}}
-if(z==3)for(let i=0;i<2;i++){const a=sc(i*3+1,35),b=130+i*330;box(a-48,b,96,120,'#fff8');const w=PIC.naturalWidth,h=PIC.naturalHeight;if(w){const k=Math.min(84/w,90/h);x.globalAlpha=.8;x.drawImage(PIC,a-w*k/2,b+6,w*k,h*k);x.globalAlpha=1}else txt('Our photo',a,b+55,14,'#6d1030')}
+polaroid(z<4?z:4+((ft/15|0)%2),sc(1,35),190);
 if(z==4){el(W*.75,150,75,75,'#fff3c4');heart(sc(2,12),250,8,'#ff9ebb');const a=sc(3,260);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(a,90);x.lineTo(a+60,65);x.stroke()}
 for(let i=0;i<6;i++){const a=sc(i,22+i*4),b=80+(i*137)%540,q=z==1?'#6b3a2a88':z==4?'#7a2a6a88':'#ffffff55';for(const d of[-30,0,30])el(a+d,b-(d?0:14),34,22,q);if(z==0){el(a-8,b-10,3,3,'#532');el(a+8,b-10,3,3,'#532')}}}
 function sky(dt){
@@ -227,6 +311,7 @@ if(Math.random()<dt*4)burst(R(W),80+R(220),['#ffd76a','#ff5c8a','#8fc0ff'][R(3)]
 if(tt>4)wrap(tt<9?'YOU MADE IT, MY LITTLE MAKDU!':tt<13?'THANK YOU FOR FLYING THROUGH THIS LITTLE ADVENTURE WITH ME.':ZONES[4][4],130,22,'#ffe9a8');
 if(tt>19){mode='fin';fin=4}return}
 ft=Math.min(180,ft+RD);const z=ft<30?0:ft<60?1:ft<90?2:ft<120?3:4;if(z!=zn){zn=z;tell(ZONES[z][4]);beep(500,.7,'sine',1100)}
+const m=ft/10|0;if(m!=lm){lm=m;if(m%3&&m<15)tell(LINES[z][m%3-1])}
 for(const k in pw)pw[k]-=RD;noteT-=dt;cl-=dt;
 const boost=(keys.Space||hold||pw.r>0)?1.8:1,k=Math.min(1,dt*5);
 VX+=(((keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0))*300-VX)*k;VY+=(((keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0))*320-VY)*k;
