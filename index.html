@@ -321,7 +321,7 @@ if((nx-=dt*boost)<0&&ft<175){nx=.55;const r=Math.random(),c=ZONES[z][3];air.push
 for(const o of air){o.x-=(150+z*12)*boost*dt;const good=o.k!='cloud';
 if(pw.m>0&&['❤️','💖','⭐'].includes(o.k)){o.x+=(FX-o.x)*dt*4;o.y+=(FY-o.y)*dt*4}
 if(!o.hit&&Math.hypot(o.x-FX,o.y-FY)<(good?52:46)){
-if(good){o.hit=1;burst(o.x,o.y,'#ffd76a',10);beep(800,.12,'sine',1500);if(o.k=='🌈')pw.r=6;else if(o.k=='🧲')pw.m=8;else if(o.k=='🛡️')pw.s=20;else{score+=PTS[o.k]||20;if(o.k=='⭐')got.fs=(got.fs||0)+1;if(o.k=='❤️'||o.k=='💖')got.fh=(got.fh||0)+1;
+if(good){o.hit=1;burst(o.x,o.y,'#ffd76a',10);beep(800,.12,'sine',1500);if(o.k=='🐱')pw.r=6;else if(o.k=='🧲')pw.m=8;else if(o.k=='🛡️')pw.s=20;else{score+=PTS[o.k]||20;if(o.k=='⭐')got.fs=(got.fs||0)+1;if(o.k=='❤️'||o.k=='💖')got.fh=(got.fh||0)+1;
 if(o.k=='🎁'||o.k=='💌'||(z==3&&Math.random()<.5))tell(SWEET[R(4)])}}
 else if(cl<=0){o.hit=1;cl=1.5;if(pw.s>0){pw.s=0;tell('Cloud shield saved you!')}else{score=Math.max(0,score-10);shake=.3;beep(220,.3,'sine',90)}}}}
 air=air.filter(o=>o.x>-60&&!(o.hit&&o.k!='cloud'));
